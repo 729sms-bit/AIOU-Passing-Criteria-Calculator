@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Assessment Calculator</title>
+  <style>
+    :root{--bg:#0f172a;--card:#111827;--muted:#94a3b8;--ok:#16a34a;--bad:#dc2626;--warn:#f59e0b;--ink:#e5e7eb;--line:#1f2937;--accent:#22d3ee}
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Ubuntu,Arial,sans-serif}
+    body{margin:0;background:linear-gradient(145deg,#0b1222,#0f172a);} 
+    .wrap{max-width:980px;margin:32px auto;padding:24px}
+    .card{background:rgba(17,24,39,.85);border:1px solid #1f2937;border-radius:16px;padding:20px;backdrop-filter: blur(4px);}
+    h1{margin:0 0 6px;color:#fff;font-size:28px}
+    p.sub{margin:0 0 18px;color:var(--muted)}
+    .grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px}
+    .grid > div{background:#0b1020;border:1px solid var(--line);border-radius:12px;padding:12px}
+    label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
+    input{width:100%;padding:10px 12px;border:1px solid #334155;border-radius:10px;background:#0a1428;color:#e5e7eb}
+    input[type="number"]{appearance:textfield}
+    .row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr 1fr;gap:10px;align-items:end;margin-bottom:10px}
+    .row h3{color:#e5e7eb;margin:0 0 6px;font-size:14px}
+    .muted{color:var(--muted)}
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;font-size:12px;border:1px solid #334155;color:#e5e7eb}
+    .result{display:flex;gap:12px;align-items:center;margin-top:12px}
+    .result .state{font-weight:700;padding:8px 14px;border-radius:999px}
+    .pass{background:rgba(22,163,74,.12);color:#22c55e;border:1px solid rgba(34,197,94,.35)}
+    .fail{background:rgba(220,38,38,.12);color:#f87171;border:1px solid rgba(248,113,113,.35)}
+    .warn{color:#fbbf24}
+    table{width:100%;border-collapse:collapse;margin-top:8px}
+    th,td{border:1px solid #253047;padding:10px;text-align:center;color:#e5e7eb}
+    th{background:#0d1630}
+    tfoot td{font-weight:700}
+    .footer{margin-top:18px;color:var(--muted);font-size:12px}
+    .badge{border:1px dashed #334155;padding:6px 10px;border-radius:10px;color:#a3e635}
+    @media (max-width:900px){.row{grid-template-columns:1fr 1fr 1fr;}.grid{grid-template-columns:1fr 1fr;}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Assessment Calculator</h1>
+      <p class="sub">Policy: <span class="badge">50% overall</span> & <span class="badge">Final ≥ 40%</span> (mandatory). Edit values and it updates instantly.</p>
+
+      <!-- Inputs -->
+      <div class="row">
+        <div>
+          <h3>Assignments</h3>
+          <label>Obtained</label>
+          <input id="aGot" type="number" min="0" step="0.01" value="164"/>
+        </div>
+        <div>
+          <label>Total</label>
+          <input id="aTot" type="number" min="1" step="1" value="200"/>
+        </div>
+        <div>
+          <label>Weight %</label>
+          <input id="aW" type="number" min="0" max="100" step="0.01" value="20"/>
+        </div>
+        <div>
+          <h3>Quiz</h3>
+          <label>Obtained</label>
+          <input id="qGot" type="number" min="0" step="0.01" value="30"/>
+        </div>
+        <div>
+          <label>Total</label>
+          <input id="qTot" type="number" min="1" step="1" value="30"/>
+        </div>
+        <div>
+          <label>Weight %</label>
+          <input id="qW" type="number" min="0" max="100" step="0.01" value="30"/>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <h3>Final Exam</h3>
+          <label>Obtained</label>
+          <input id="fGot" type="number" min="0" step="0.01" value="50"/>
+        </div>
+        <div>
+          <label>Total</label>
+          <input id="fTot" type="number" min="1" step="1" value="100"/>
+        </div>
+        <div>
+          <label>Weight %</label>
+          <input id="fW" type="number" min="0" max="100" step="0.01" value="50"/>
+        </div>
+        <div>
+          <h3>Passing Criteria</h3>
+          <label>Overall % required</label>
+          <input id="passOverall" type="number" min="0" max="100" step="0.01" value="50"/>
+        </div>
+        <div>
+          <label>Final Exam minimum %</label>
+          <input id="passFinal" type="number" min="0" max="100" step="0.01" value="40"/>
+        </div>
+        <div class="muted" style="align-self:center">&nbsp;</div>
+      </div>
+
+      <!-- Table -->
+      <table>
+        <thead>
+          <tr>
+            <th>Component</th>
+            <th>Obtained</th>
+            <th>Total</th>
+            <th>Raw %</th>
+            <th>Weight</th>
+            <th>Weighted %</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Assignments</td>
+            <td id="aGotV"></td>
+            <td id="aTotV"></td>
+            <td id="aRaw"></td>
+            <td id="aWv"></td>
+            <td id="aWeighted"></td>
+          </tr>
+          <tr>
+            <td>Quiz</td>
+            <td id="qGotV"></td>
+            <td id="qTotV"></td>
+            <td id="qRaw"></td>
+            <td id="qWv"></td>
+            <td id="qWeighted"></td>
+          </tr>
+          <tr>
+            <td>Final Exam</td>
+            <td id="fGotV"></td>
+            <td id="fTotV"></td>
+            <td id="fRaw"></td>
+            <td id="fWv"></td>
+            <td id="fWeighted"></td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="5">Overall %</td>
+            <td id="overall"></td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <div class="result">
+        <div id="state" class="state">—</div>
+        <div class="muted" id="explain"></div>
+      </div>
+
+      <div class="footer">Tip: share this page after hosting (see steps below). The calculator supports decimals and any totals/weights.</div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2 style="color:#fff;margin:0 0 8px">How to publish in 60 seconds</h2>
+      <ol style="color:var(--ink);line-height:1.6">
+        <li>Save this file as <b>index.html</b>.</li>
+        <li>
+          Host it:
+          <ul>
+            <li><b>GitHub Pages:</b> New repo → add <i>index.html</i> → Settings → Pages → Deploy from main. Share the URL.</li>
+            <li><b>Netlify / Vercel:</b> Drag‑and‑drop this file; they give you a link instantly.</li>
+            <li><b>Google Drive (Publish to the web)</b> or <b>CodePen</b> for a quick share.</li>
+          </ul>
+        </li>
+      </ol>
+    </div>
+  </div>
+
+<script>
+function pct(x){return (isFinite(x)?(x*100):0).toFixed(2)+"%"}
+function num(x){return isFinite(x)?Number(x):0}
+function calc(){
+  const aGot=num(document.getElementById('aGot').value), aTot=num(document.getElementById('aTot').value), aW=num(document.getElementById('aW').value);
+  const qGot=num(document.getElementById('qGot').value), qTot=num(document.getElementById('qTot').value), qW=num(document.getElementById('qW').value);
+  const fGot=num(document.getElementById('fGot').value), fTot=num(document.getElementById('fTot').value), fW=num(document.getElementById('fW').value);
+  const needOverall=num(document.getElementById('passOverall').value), needFinal=num(document.getElementById('passFinal').value);
+
+  const aRaw = aTot? aGot/aTot : 0;
+  const qRaw = qTot? qGot/qTot : 0;
+  const fRaw = fTot? fGot/fTot : 0;
+
+  const aWeighted = aRaw * (aW/100);
+  const qWeighted = qRaw * (qW/100);
+  const fWeighted = fRaw * (fW/100);
+  const overall = aWeighted + qWeighted + fWeighted;
+
+  // Fill table
+  document.getElementById('aGotV').textContent = aGot; document.getElementById('aTotV').textContent = aTot; document.getElementById('aRaw').textContent = pct(aRaw); document.getElementById('aWv').textContent = pct(aW/100); document.getElementById('aWeighted').textContent = pct(aWeighted);
+  document.getElementById('qGotV').textContent = qGot; document.getElementById('qTotV').textContent = qTot; document.getElementById('qRaw').textContent = pct(qRaw); document.getElementById('qWv').textContent = pct(qW/100); document.getElementById('qWeighted').textContent = pct(qWeighted);
+  document.getElementById('fGotV').textContent = fGot; document.getElementById('fTotV').textContent = fTot; document.getElementById('fRaw').textContent = pct(fRaw); document.getElementById('fWv').textContent = pct(fW/100); document.getElementById('fWeighted').textContent = pct(fWeighted);
+  document.getElementById('overall').textContent = pct(overall);
+
+  // Result
+  const pass = (overall*100 >= needOverall) && (fRaw*100 >= needFinal);
+  const state = document.getElementById('state');
+  state.className = 'state ' + (pass? 'pass' : 'fail');
+  state.textContent = pass? 'PASS' : 'FAIL';
+
+  const explain = document.getElementById('explain');
+  explain.innerHTML = `Overall: <b>${pct(overall)}</b> (need ${needOverall.toFixed(2)}%) · Final: <b>${pct(fRaw)}</b> (need ${needFinal.toFixed(2)}%)`;
+}
+['aGot','aTot','aW','qGot','qTot','qW','fGot','fTot','fW','passOverall','passFinal'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', calc);
+});
+calc();
+</script>
+</body>
+</html>
